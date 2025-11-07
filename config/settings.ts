@@ -61,7 +61,7 @@ export const AI_SETTINGS = {
   ui: {
     appName: 'Gemini AI',          // Аппликейшний нэр (header дээр харагдана)
     welcomeMessage: 'Шинэ чат эхлэх',  // Чат байхгүй үед харагдах мэндчилгээ
-    inputPlaceholder: 'ChatGPT-д мессеж бичих...',  // Input талбарын placeholder текст
+    inputPlaceholder: 'tuulgpt-д мессеж бичих...',  // Input талбарын placeholder текст
   }
 } as const // "as const" = Read-only болгоно (санамсаргүй өөрчлөхөөс сэргийлнэ)
 

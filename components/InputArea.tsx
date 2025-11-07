@@ -43,7 +43,7 @@ export default function InputArea({ onSend, isLoading }: InputAreaProps) {
             value={input}
             onChange={handleChange}
             onKeyDown={handleKeyDown}
-            placeholder="ChatGPT-д мессеж бичих..."
+            placeholder="tuulgpt-д мессеж бичих..."
             className="flex-1 bg-transparent resize-none py-3 px-4 outline-none text-white placeholder-gray-400 max-h-[200px] overflow-y-auto"
             rows={1}
             disabled={isLoading}
@@ -59,10 +59,9 @@ export default function InputArea({ onSend, isLoading }: InputAreaProps) {
           </button>
         </div>
         <p className="text-xs text-gray-500 text-center mt-2">
-          ChatGPT алдаа гаргаж болно. Чухал мэдээллийг шалгана уу.
+          tuulgpt алдаа гаргаж болно. Чухал мэдээллийг шалгана уу.
         </p>
       </div>
     </div>
   )
 }
-

@@ -1,10 +1,10 @@
-# ChatGPT Клон
+# tuulgpt Клон
 
-Next.js, React, TypeScript болон Google Gemini AI ашиглан хийсэн бүрэн ажиллагаатай ChatGPT клон.
+Next.js, React, TypeScript болон Google Gemini AI ашиглан хийсэн бүрэн ажиллагаатай tuulgpt клон.
 
 ## Онцлогууд
 
-- 🎨 ChatGPT-тэй яг ижил UI дизайн
+- 🎨 tuulgpt-тэй яг ижил UI дизайн
 - 💬 Бодит цаг хугацаанд урсгалт хариулт
 - 📚 Харилцан ярианы түүх удирдах
 - 🎯 Олон харилцан яриа дэмждэг

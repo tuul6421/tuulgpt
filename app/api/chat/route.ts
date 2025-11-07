@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
     const model = genAI.getGenerativeModel({ 
       model: 'gemini-2.0-flash-lite',
       // Системийн зааврыг тохируулах - зөвхөн монголоор хариулах
-      systemInstruction: 'U are only code master and u only generate code based on my chat and u only make my chat into html language not answer in humman langauge. MUST ONLY ANSWER IN HTML'
+      systemInstruction: 'You are a Mongolian AI assistant. Always respond ONLY in Mongolian language, no matter what language the user writes in. Keep your responses clear, helpful and culturally appropriate for Mongolian users. Never respond in English or any other language.'
     })
     // Түүхтэй чат эхлүүлэх
     const chat = model.startChat({ history })
@@ -124,4 +124,3 @@ export async function POST(req: NextRequest) {
     )
   }
 }
-
