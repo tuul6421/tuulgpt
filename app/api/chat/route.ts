@@ -1,134 +1,125 @@
+// Next.js серверийн хүсэлтийн төрлийг импортлох
 import { NextRequest } from 'next/server'
+// Google Gemini AI-н санг импортлох
 import { GoogleGenerativeAI } from '@google/generative-ai'
 
-// API түлхүүрийг .env.local файлаас уншиж байна
-// Файлын байршил: d:\chatgpt\.env.local
-// Агуулга: GEMINI_API_KEY=таны_api_түлхүүр
-const apiKey = process.env.GEMINI_API_KEY || ''
+// API түлхүүр байгаа эсэхийг шалгаж консолд хэвлэх
+console.log('🔑 Gemini API Key exists:', !!process.env.GEMINI_API_KEY)
+// API түлхүүрийн уртыг консолд хэвлэх
+console.log('🔑 API Key length:', process.env.GEMINI_API_KEY?.length || 0)
 
-console.log('🔑 Gemini API Key (.env.local-аас):', !!apiKey)
-console.log('🔑 API Key length:', apiKey.length)
+// Gemini AI клиент үүсгэх (орчны хувьсагчаас API түлхүүр авах)
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '')
 
-if (!apiKey) {
-  console.error('❌ АЛДАА: GEMINI_API_KEY олдсонгүй!')
-  console.error('💡 .env.local файлд GEMINI_API_KEY= нэмнэ үү')
-}
+// Клиент амжилттай эхэлсэн тухай консолд хэвлэх
+// Клиент амжилттай эхэлсэн тухай консолд хэвлэх
+console.log('✅ Gemini client initialized successfully')
 
-const genAI = new GoogleGenerativeAI(apiKey)
-
-console.log('✅ Gemini client (.env.local-ын түлхүүрээр) initialized')
-
+// POST хүсэлтийг боловсруулах асинхрон функц экспортлох
 export async function POST(req: NextRequest) {
+  // Алдаа барих блок эхлүүлэх
   try {
+    // API руу хүсэлт ирсэн тухай консолд хэвлэх
     console.log('📨 Received POST request to /api/chat')
-    const { messages, settings } = await req.json()
+    // Хүсэлтийн биеэс мессежүүдийг салгаж авах
+    const { messages } = await req.json()
+    // Хэдэн мессеж ирснийг консолд хэвлэх
     console.log('💬 Messages received:', messages.length, 'messages')
-    
-    // Use settings from request or fallback to env
-    const userApiKey = settings?.apiKey || apiKey
-    const userTemperature = settings?.temperature ?? 0.7
-    const userModel = settings?.model || 'gemini-2.0-flash-lite'
-    const userSystemPrompt = settings?.systemPrompt || 'Та монгол хэл дээр ярьдаг хиймэл оюун юм. Бүх хариултаа зөвхөн монгол хэлээр өгнө.'
-    
-    console.log('⚙️ Settings:', { 
-      temperature: userTemperature, 
-      model: userModel,
-      hasApiKey: !!userApiKey 
-    })
 
-    // Initialize Gemini with user's API key
-    const userGenAI = new GoogleGenerativeAI(userApiKey)
-
+    // OpenAI форматаас Gemini формат руу хөрвүүлэх тайлбар
     // Convert OpenAI format to Gemini format
+    // Түүхийг бүтээх: сүүлийн мессежээс бусад бүх мессежийг Gemini форматруу хөрвүүлэх
     const history = messages.slice(0, -1).map((msg: any) => ({
+      // Дүрийг тохируулах: 'assistant' бол 'model', үгүй бол 'user'
       role: msg.role === 'assistant' ? 'model' : 'user',
+      // Мессежийн агуулгыг хэсгүүд болгон хувиргах
       parts: [{ text: msg.content }],
     }))
     
-    // Add Mongolian language instruction to the user's message
+    // Хамгийн сүүлийн мессежийн агуулгыг авах
     const lastMessage = messages[messages.length - 1].content
-    const mongolianPrompt = `Та зөвхөн монгол хэлээр хариулна уу. Хэрэв асуулт өөр хэл дээр байсан ч хариултаа монгол хэлээр өгнө үү.\n\nАсуулт: ${lastMessage}`
 
+    // Gemini stream үүсгэж байгаа тухай консолд хэвлэх
     console.log('🚀 Creating Gemini stream...')
-    const model = userGenAI.getGenerativeModel({ 
-      model: userModel,
-      generationConfig: {
-        temperature: userTemperature,
-      },
-      systemInstruction: {
-        role: 'user',
-        parts: [{ text: userSystemPrompt }]
-      }
+    // Gemini загварыг авах (gemini-2.0-flash-lite загвар ашиглах)
+    const model = genAI.getGenerativeModel({ 
+      model: 'gemini-2.0-flash-lite',
+      // Системийн зааврыг тохируулах - зөвхөн монголоор хариулах
+      systemInstruction: 'U are only code master and u only generate code based on my chat and u only make my chat into html language not answer in humman langauge. MUST ONLY ANSWER IN HTML'
     })
-    
-    const chat = model.startChat({ 
-      history
-    })
-    
-    const result = await chat.sendMessageStream(mongolianPrompt)
+    // Түүхтэй чат эхлүүлэх
+    const chat = model.startChat({ history })
+    // Сүүлийн мессежийг илгээж, урсгалт хариу авах
+    const result = await chat.sendMessageStream(lastMessage)
+    // Stream амжилттай үүссэн тухай консолд хэвлэх
+    // Stream амжилттай үүссэн тухай консолд хэвлэх
     console.log('✅ Gemini stream created successfully')
 
+    // Текстийг кодлох encoder үүсгэх
     const encoder = new TextEncoder()
-    let totalTokens = 0
-    let inputTokens = 0
-    let outputTokens = 0
 
+    // Унших боломжтой урсгал үүсгэх
     const readableStream = new ReadableStream({
+      // Урсгалыг эхлүүлэх асинхрон функц
       async start(controller) {
+        // Алдаа барих блок эхлүүлэх
         try {
+          // Хариу урсгаж эхэлж байгаа тухай консолд хэвлэх
           console.log('📡 Starting to stream response...')
+          // Урсгалын бүх хэсгийг давтах
           for await (const chunk of result.stream) {
+            // Хэсгийн текстийг авах
             const text = chunk.text()
-            
-            // Get token usage if available
-            if (chunk.usageMetadata) {
-              inputTokens = chunk.usageMetadata.promptTokenCount || 0
-              outputTokens = chunk.usageMetadata.candidatesTokenCount || 0
-              totalTokens = chunk.usageMetadata.totalTokenCount || 0
-            }
-            
+            // Server-Sent Events форматаар өгөгдөл бэлтгэх
             const data = `data: ${JSON.stringify({ 
+              // Сонголтын массив
               choices: [{ 
+                // Өөрчлөлтийн объект
                 delta: { content: text } 
               }] 
             })}\n\n`
+            // Кодлогдсон өгөгдлийг дараалалд нэмэх
             controller.enqueue(encoder.encode(data))
           }
-          
-          // Send token usage at the end
-          const tokenData = `data: ${JSON.stringify({ 
-            usage: {
-              prompt_tokens: inputTokens,
-              completion_tokens: outputTokens,
-              total_tokens: totalTokens
-            }
-          })}\n\n`
-          controller.enqueue(encoder.encode(tokenData))
-          
+          // Урсгал амжилттай дууссан тухай консолд хэвлэх
           console.log('✅ Stream completed successfully')
-          console.log(`📊 Tokens used - Input: ${inputTokens}, Output: ${outputTokens}, Total: ${totalTokens}`)
+          // Дууссан дохио илгээх
           controller.enqueue(encoder.encode('data: [DONE]\n\n'))
+          // Урсгалыг хаах
           controller.close()
         } catch (error) {
+          // Урсгалын алдааг консолд хэвлэх
           console.error('❌ Stream error:', error)
+          // Урсгалын алдааг буцаах
           controller.error(error)
         }
       },
     })
 
+    // Урсгалтай Response буцаах
     return new Response(readableStream, {
+      // HTTP толгойн мэдээлэл тохируулах
       headers: {
+        // Агуулгын төрөл: Server-Sent Events
         'Content-Type': 'text/event-stream',
+        // Кэш хадгалахгүй байх
         'Cache-Control': 'no-cache',
+        // Холболтыг идэвхтэй байлгах
         'Connection': 'keep-alive',
       },
     })
   } catch (error: any) {
+    // API алдааг консолд хэвлэх
     console.error('❌ API Error:', error)
+    // Алдааны мессежийг консолд хэвлэх
     console.error('❌ Error message:', error.message)
+    // Алдааны stack trace-ийг консолд хэвлэх
     console.error('❌ Error stack:', error.stack)
+    // Алдааны хариуг JSON форматаар буцаах
     return new Response(
+      // Алдааны мессежийг JSON болгох (эсвэл ерөнхий мессеж)
       JSON.stringify({ error: error.message || 'An error occurred' }),
+      // Статус код 500 (Серверийн алдаа), агуулгын төрөл JSON
       { status: 500, headers: { 'Content-Type': 'application/json' } }
     )
   }
