@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'ChatGPT Clone',
-  description: 'ChatGPT Clone with OpenAI API',
+  title: 'ChatGPT Клон',
+  description: 'OpenAI API-тай ChatGPT Клон',
 }
 
 export default function RootLayout({
@@ -12,7 +12,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
+    <html lang="mn">
       <body>{children}</body>
     </html>
   )

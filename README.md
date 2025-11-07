@@ -1,8 +1,8 @@
 # ChatGPT Clone
 
-A fully functional ChatGPT clone built with Next.js, React, TypeScript, and the OpenAI API.
+A fully functional ChatGPT clone built with Next.js, React, TypeScript, and the Google Gemini AI API.
 
-## Features
+## ✨ Features
 
 - 🎨 Exact ChatGPT UI design match
 - 💬 Real-time streaming chat responses
@@ -10,6 +10,13 @@ A fully functional ChatGPT clone built with Next.js, React, TypeScript, and the 
 - 🎯 Multiple conversations support
 - 💾 Persistent conversation state
 - 🎭 Markdown rendering for AI responses
+- ⚙️ **Settings page** - Customize Temperature, Model, System Prompt, and API Key
+- 🌡️ **Temperature control** - Adjust AI creativity (0.0 - 2.0)
+- 🤖 **Multiple AI models** - Choose from Gemini 2.0 Flash Lite, Pro, etc.
+- 📝 **Custom System Prompts** - Define AI personality
+- 🔑 **User API Key** - Use your own Gemini API key
+- 📊 **Token counter** - View input/output/total tokens for each message
+- 🇲🇳 **Mongolian language support** - AI responds in Mongolian by default
 
 ## Setup
 

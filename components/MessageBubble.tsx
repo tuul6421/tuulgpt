@@ -25,27 +25,46 @@ export default function MessageBubble({ message }: MessageBubbleProps) {
           </svg>
         )}
       </div>
-      <div className="flex-1 pt-1 prose prose-invert max-w-none">
-        <ReactMarkdown
-          components={{
-            p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
-            code: ({ inline, children }) => 
-              inline ? (
-                <code className="bg-gray-700 px-1 py-0.5 rounded text-sm">{children}</code>
-              ) : (
-                <code className="block bg-gray-800 p-4 rounded-lg overflow-x-auto">{children}</code>
-              ),
-            pre: ({ children }) => <pre className="mb-2">{children}</pre>,
-            ul: ({ children }) => <ul className="list-disc list-inside mb-2">{children}</ul>,
-            ol: ({ children }) => <ol className="list-decimal list-inside mb-2">{children}</ol>,
-            li: ({ children }) => <li className="mb-1">{children}</li>,
-            h1: ({ children }) => <h1 className="text-2xl font-bold mb-2">{children}</h1>,
-            h2: ({ children }) => <h2 className="text-xl font-bold mb-2">{children}</h2>,
-            h3: ({ children }) => <h3 className="text-lg font-bold mb-2">{children}</h3>,
-          }}
-        >
-          {message.content}
-        </ReactMarkdown>
+      <div className="flex-1 pt-1">
+        <div className="prose prose-invert max-w-none">
+          <ReactMarkdown
+            components={{
+              p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
+              code: ({ children, className }) => {
+                const isInline = !className
+                return isInline ? (
+                  <code className="bg-gray-700 px-1 py-0.5 rounded text-sm">{children}</code>
+                ) : (
+                  <code className="block bg-gray-800 p-4 rounded-lg overflow-x-auto">{children}</code>
+                )
+              },
+              pre: ({ children }) => <pre className="mb-2">{children}</pre>,
+              ul: ({ children }) => <ul className="list-disc list-inside mb-2">{children}</ul>,
+              ol: ({ children }) => <ol className="list-decimal list-inside mb-2">{children}</ol>,
+              li: ({ children }) => <li className="mb-1">{children}</li>,
+              h1: ({ children }) => <h1 className="text-2xl font-bold mb-2">{children}</h1>,
+              h2: ({ children }) => <h2 className="text-xl font-bold mb-2">{children}</h2>,
+              h3: ({ children }) => <h3 className="text-lg font-bold mb-2">{children}</h3>,
+            }}
+          >
+            {message.content}
+          </ReactMarkdown>
+        </div>
+        
+        {/* Token usage display for assistant messages */}
+        {!isUser && message.tokens && (
+          <div className="mt-3 pt-2 border-t border-gray-600 text-xs text-gray-400 flex gap-4">
+            <span title="Оролтын token">
+              📥 Оролт: <span className="text-gray-300">{message.tokens.prompt_tokens}</span>
+            </span>
+            <span title="Гаралтын token">
+              📤 Гаралт: <span className="text-gray-300">{message.tokens.completion_tokens}</span>
+            </span>
+            <span title="Нийт token">
+              📊 Нийт: <span className="text-gray-300 font-semibold">{message.tokens.total_tokens}</span>
+            </span>
+          </div>
+        )}
       </div>
     </div>
   )

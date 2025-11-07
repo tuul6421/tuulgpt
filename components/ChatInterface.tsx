@@ -2,17 +2,20 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { Conversation, Message } from '@/app/page'
+import { ChatSettings } from '@/components/Settings'
 import MessageBubble from './MessageBubble'
 import InputArea from './InputArea'
 
 interface ChatInterfaceProps {
   conversation: Conversation
   onUpdate: (messages: Message[]) => void
+  settings: ChatSettings
 }
 
 export default function ChatInterface({
   conversation,
-  onUpdate
+  onUpdate,
+  settings
 }: ChatInterfaceProps) {
   const [messages, setMessages] = useState<Message[]>(conversation.messages)
   const [isLoading, setIsLoading] = useState(false)
@@ -49,7 +52,13 @@ export default function ChatInterface({
           messages: newMessages.map(m => ({
             role: m.role,
             content: m.content
-          }))
+          })),
+          settings: {
+            temperature: settings.temperature,
+            model: settings.model,
+            systemPrompt: settings.systemPrompt,
+            apiKey: settings.apiKey
+          }
         }),
       })
 
@@ -63,6 +72,12 @@ export default function ChatInterface({
         id: (Date.now() + 1).toString(),
         role: 'assistant',
         content: ''
+      }
+      
+      let tokenUsage = {
+        prompt_tokens: 0,
+        completion_tokens: 0,
+        total_tokens: 0
       }
 
       let done = false
@@ -83,6 +98,12 @@ export default function ChatInterface({
               }
               try {
                 const parsed = JSON.parse(data)
+                
+                // Check for token usage
+                if (parsed.usage) {
+                  tokenUsage = parsed.usage
+                }
+                
                 if (parsed.choices?.[0]?.delta?.content) {
                   assistantMessage.content += parsed.choices[0].delta.content
                   setMessages([...newMessages, assistantMessage])
@@ -95,6 +116,8 @@ export default function ChatInterface({
         }
       }
 
+      // Add token usage to the assistant message
+      assistantMessage.tokens = tokenUsage
       const finalMessages = [...newMessages, assistantMessage]
       setMessages(finalMessages)
       onUpdate(finalMessages)
@@ -103,7 +126,7 @@ export default function ChatInterface({
       const errorMessage: Message = {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
-        content: 'Sorry, I encountered an error. Please try again.'
+        content: 'Уучлаарай, алдаа гарлаа. Дахин оролдоно уу.'
       }
       const finalMessages = [...newMessages, errorMessage]
       setMessages(finalMessages)
@@ -122,27 +145,27 @@ export default function ChatInterface({
               <h1 className="text-4xl font-bold mb-4">ChatGPT</h1>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
                 <div className="p-4 border border-gray-700 rounded-lg hover:bg-gray-800 transition-colors cursor-pointer">
-                  <div className="font-semibold mb-2">💡 Examples</div>
+                  <div className="font-semibold mb-2">💡 Жишээ</div>
                   <div className="text-sm text-gray-400">
-                    "Explain quantum computing in simple terms"
+                    "Квант тооцооллыг энгийн хэллэгээр тайлбарлана уу"
                   </div>
                 </div>
                 <div className="p-4 border border-gray-700 rounded-lg hover:bg-gray-800 transition-colors cursor-pointer">
-                  <div className="font-semibold mb-2">🎯 Capabilities</div>
+                  <div className="font-semibold mb-2">🎯 Чадвар</div>
                   <div className="text-sm text-gray-400">
-                    Remembers what user said earlier in the conversation
+                    Хэрэглэгчийн өмнө хэлсэн үгийг санадаг
                   </div>
                 </div>
                 <div className="p-4 border border-gray-700 rounded-lg hover:bg-gray-800 transition-colors cursor-pointer">
-                  <div className="font-semibold mb-2">⚡ Limitations</div>
+                  <div className="font-semibold mb-2">⚡ Хязгаарлалт</div>
                   <div className="text-sm text-gray-400">
-                    May occasionally generate incorrect information
+                    Заримдаа буруу мэдээлэл өгч болно
                   </div>
                 </div>
                 <div className="p-4 border border-gray-700 rounded-lg hover:bg-gray-800 transition-colors cursor-pointer">
-                  <div className="font-semibold mb-2">🔧 Updates</div>
+                  <div className="font-semibold mb-2">🔧 Шинэчлэлт</div>
                   <div className="text-sm text-gray-400">
-                    Trained on data up to April 2024
+                    2024 оны 4 сар хүртэлх өгөгдлөөр сургасан
                   </div>
                 </div>
               </div>
